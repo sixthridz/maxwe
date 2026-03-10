@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Распределение Максвелла</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #e8ecf2;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            color: #1a1e2c;
+        }
+
+        .app {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .header {
+            margin-bottom: 1.5rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 500;
+            letter-spacing: -0.5px;
+            color: #1a1e2c;
+        }
+
+        .formula-block {
+            background: #ffffff;
+            padding: 1.2rem 2rem;
+            border-radius: 40px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            margin: 1.5rem 0 2rem 0;
+            border: 1px solid #d0d8e8;
+            display: inline-block;
+        }
+
+        .formula-block mjx-container {
+            font-size: 1.5rem;
+            color: #1e2b3c;
+        }
+
+        .input-panel {
+            background: white;
+            border-radius: 36px;
+            padding: 2rem 2.5rem;
+            box-shadow: 0 10px 25px -8px rgba(0, 0, 0, 0.1);
+            border: 1px solid #d9e0ec;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem 2.5rem;
+            align-items: flex-end;
+            margin-bottom: 2rem;
+        }
+
+        .field {
+            flex: 1 1 240px;
+            min-width: 220px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #4a5168;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.3px;
+        }
+
+        .field select, .field input {
+            width: 100%;
+            padding: 1rem 1.3rem;
+            background: #f8fafd;
+            border: 1px solid #c6cfdf;
+            border-radius: 28px;
+            font-size: 1.1rem;
+            color: #141b2b;
+            font-weight: 450;
+            transition: 0.2s;
+            outline: none;
+        }
+
+        .field select {
+            cursor: pointer;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="%234a5168" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 1.3rem center;
+            appearance: none;
+        }
+
+        .field input:focus, .field select:focus {
+            border-color: #2c3e4f;
+            background: #ffffff;
+            box-shadow: 0 0 0 4px #d7e0f0;
+        }
+
+        .field input::placeholder {
+            color: #a0a8b8;
+            font-style: italic;
+        }
+
+        .custom-mass-field {
+            display: none;
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        .custom-mass-field.visible {
+            display: block;
+        }
+
+        .button-panel {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .build-btn {
+            background: #2c3e4f;
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #ffffff30;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .build-btn:hover {
+            background: #3a4f63;
+            transform: scale(1.02);
+        }
+
+        .build-btn:active {
+            background: #1f2e3a;
+            transform: scale(0.98);
+        }
+
+        .clear-btn {
+            background: #8f5e5e;
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #ffffff30;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .clear-btn:hover {
+            background: #a56e6e;
+            transform: scale(1.02);
+        }
+
+        .clear-btn:active {
+            background: #6e4a4a;
+            transform: scale(0.98);
+        }
+
+        .button-description {
+            text-align: center;
+            color: #5a6275;
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+            padding: 0.5rem;
+            background: #f0f4fa;
+            border-radius: 50px;
+            display: inline-block;
+            margin-left: auto;
+            margin-right: auto;
+            width: fit-content;
+            padding: 0.7rem 2rem;
+        }
+
+        .saved-graphs-panel {
+            background: white;
+            border-radius: 30px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid #d9e0ec;
+            box-shadow: 0 5px 15px -8px rgba(0, 0, 0, 0.1);
+        }
+
+        .saved-graphs-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2c3e4f;
+            margin-bottom: 1rem;
+            padding-left: 0.5rem;
+        }
+
+        .graphs-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            align-items: center;
+        }
+
+        .graph-tag {
+            background: #e8f0fe;
+            border: 1px solid #b8c9e0;
+            border-radius: 40px;
+            padding: 0.5rem 1.2rem;
+            font-size: 1rem;
+            color: #1e2f40;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .graph-tag span {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .remove-graph {
+            background: none;
+            border: none;
+            color: #8f5e5e;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0 0.2rem;
+            line-height: 1;
+        }
+
+        .remove-graph:hover {
+            color: #b34a4a;
+            font-weight: bold;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 40px;
+            padding: 2rem 2rem 1.5rem 2rem;
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.12);
+            border: 1px solid #e2e8f2;
+        }
+
+        canvas {
+            width: 100%;
+            height: auto;
+            max-height: 400px;
+            border-radius: 28px;
+            background: #fbfdff;
+        }
+
+        .stats-container {
+            margin-top: 1.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .stat-item {
+            background: #f0f4fc;
+            border-radius: 60px;
+            padding: 0.6rem 1.8rem;
+            font-size: 1rem;
+            color: #2c3e4f;
+            border: 1px solid #c8d2e8;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .stat-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 3rem;
+            color: #6a738b;
+            font-size: 1.2rem;
+            background: #f8fafd;
+            border-radius: 36px;
+            border: 2px dashed #c6cfdf;
+        }
+
+        .warning-message {
+            text-align: center;
+            padding: 1rem;
+            color: #b34a4a;
+            font-size: 1rem;
+            background: #ffe6e6;
+            border-radius: 30px;
+            margin-top: 1rem;
+            display: none;
+        }
+    </style>
+    <!-- MathJax -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app">
+    <div class="header">
+        <h1>Распределение Максвелла</h1>
+    </div>
+
+    <div class="formula-block">
+        \[
+        f(v) = 4\pi \left( \frac{M}{2\pi R T} \right)^{\!3/2} v^2 \, e^{-\frac{M v^2}{2 R T}}
+        \]
+    </div>
+
+    <div class="input-panel">
+        <div class="field">
+            <label>вещество (г/моль)</label>
+            <select id="substanceSelect">
+                <option value="" disabled selected>— выберите вещество —</option>
+                <option value="0.002">Водород H₂ (2)</option>
+                <option value="0.004">Гелий He (4)</option>
+                <option value="0.007">Литий Li (7)</option>
+                <option value="0.009">Бериллий Be (9)</option>
+                <option value="0.011">Бор B (11)</option>
+                <option value="0.012">Углерод C (12)</option>
+                <option value="0.014">Азот N (14)</option>
+                <option value="0.016">Кислород O (16)</option>
+                <option value="0.019">Фтор F (19)</option>
+                <option value="0.020">Неон Ne (20)</option>
+                <option value="0.023">Натрий Na (23)</option>
+                <option value="0.024">Магний Mg (24)</option>
+                <option value="0.027">Алюминий Al (27)</option>
+                <option value="0.028">Азот N₂ (28)</option>
+                <option value="0.032">Кислород O₂ (32)</option>
+                <option value="0.035">Хлор Cl (35)</option>
+                <option value="0.039">Калий K (39)</option>
+                <option value="0.040">Аргон Ar (40)</option>
+                <option value="0.044">Углекислый газ CO₂ (44)</option>
+                <option value="0.064">Цинк Zn (65)</option>
+                <option value="0.084">Криптон Kr (84)</option>
+                <option value="0.127">Иод I₂ (127)</option>
+                <option value="0.131">Ксенон Xe (131)</option>
+                <option value="0.137">Барий Ba (137)</option>
+                <option value="0.157">Гадолиний Gd (157)</option>
+                <option value="0.195">Платина Pt (195)</option>
+                <option value="0.197">Золото Au (197)</option>
+                <option value="0.201">Ртуть Hg (201)</option>
+                <option value="0.207">Свинец Pb (207)</option>
+                <option value="0.209">Висмут Bi (209)</option>
+                <option value="0.222">Радон Rn (222)</option>
+                <option value="0.226">Радий Ra (226)</option>
+                <option value="0.235">Уран U (235)</option>
+                <option value="0.237">Нептуний Np (237)</option>
+                <option value="0.239">Плутоний Pu (239)</option>
+                <option value="custom">Другое (ввести вручную)</option>
+            </select>
+            
+            <!-- Поле для ввода своей молярной массы -->
+            <div id="customMassField" class="custom-mass-field">
+                <input type="number" id="customMassInput" placeholder="введите молярную массу (г/моль)" min="1" max="500" step="1" value="50">
+            </div>
+        </div>
+
+        <div class="field">
+            <label>температура (K)</label>
+            <input type="number" id="tempInput" placeholder="введите температуру" min="1" max="10000" step="1">
+        </div>
+
+        <div class="field">
+            <label>макс. скорость (м/с)</label>
+            <input type="number" id="maxSpeedInput" placeholder="макс. скорость" value="2000" min="100" max="10000" step="100">
+        </div>
+    </div>
+
+    <!-- Кнопки управления -->
+    <div class="button-panel">
+        <button id="buildBtn" class="build-btn">Построить график</button>
+        <button id="saveBtn" class="build-btn">Сохранить график</button>
+        <button id="clearBtn" class="clear-btn">Очистить все</button>
+    </div>
+
+    <!-- Описание кнопок -->
+    <div class="button-description">
+        "Построить график" — показывает текущий график. "Сохранить график" — добавляет его в список для сравнения.
+    </div>
+
+    <!-- Панель сохраненных графиков -->
+    <div id="savedGraphsPanel" class="saved-graphs-panel" style="display: none;">
+        <div class="saved-graphs-title">Сохраненные графики (для сравнения):</div>
+        <div id="graphsList" class="graphs-list"></div>
+    </div>
+
+    <!-- Предупреждение -->
+    <div id="warningMessage" class="warning-message"></div>
+
+    <!-- Пустое состояние -->
+    <div id="emptyState" class="empty-message">
+        выберите вещество, введите температуру и макс. скорость, затем нажмите "Построить график"
+    </div>
+
+    <!-- График -->
+    <div id="chartCard" class="chart-card" style="display: none;">
+        <canvas id="maxwellChart"></canvas>
+        
+        <!-- Информация о графиках (только названия) -->
+        <div id="statsContainer" class="stats-container"></div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const R = 8.314;
+
+        // DOM элементы
+        const ctx = document.getElementById('maxwellChart').getContext('2d');
+        const substanceSelect = document.getElementById('substanceSelect');
+        const customMassField = document.getElementById('customMassField');
+        const customMassInput = document.getElementById('customMassInput');
+        const tempInput = document.getElementById('tempInput');
+        const maxSpeedInput = document.getElementById('maxSpeedInput');
+        const buildBtn = document.getElementById('buildBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const chartCard = document.getElementById('chartCard');
+        const emptyState = document.getElementById('emptyState');
+        const warningMessage = document.getElementById('warningMessage');
+        const savedGraphsPanel = document.getElementById('savedGraphsPanel');
+        const graphsList = document.getElementById('graphsList');
+        const statsContainer = document.getElementById('statsContainer');
+
+        // Массив сохраненных графиков
+        let savedGraphs = [];
+
+        // Цвета для графиков
+        const colors = [
+            '#1e2f40', '#b34a4a', '#2f6b4a', '#6b4a8f', '#c97e2b', '#3a8f8f', '#a53f6b', '#5f5f8f'
+        ];
+
+        // Флаг, показываем ли мы сейчас временный график
+        let showingTemporary = false;
+
+        // Показывать/скрывать поле для своей молярной массы
+        substanceSelect.addEventListener('change', function() {
+            if (substanceSelect.value === 'custom') {
+                customMassField.classList.add('visible');
+            } else {
+                customMassField.classList.remove('visible');
+            }
+        });
+
+        // Получение текущей молярной массы (в кг/моль)
+        function getCurrentMolarMass() {
+            if (substanceSelect.value === 'custom') {
+                const gramsPerMole = parseFloat(customMassInput.value);
+                if (isNaN(gramsPerMole) || gramsPerMole <= 0) return null;
+                return gramsPerMole / 1000; // переводим в кг/моль
+            } else {
+                const val = substanceSelect.value;
+                if (!val || val === 'custom') return null;
+                return parseFloat(val);
+            }
+        }
+
+        // Проверка заполнения полей
+        function isAllFieldsFilled() {
+            if (!tempInput.value || !maxSpeedInput.value) return false;
+            
+            const M = getCurrentMolarMass();
+            if (M === null) return false;
+            
+            const T = parseFloat(tempInput.value);
+            const maxV = parseFloat(maxSpeedInput.value);
+            
+            return !isNaN(M) && !isNaN(T) && T > 0 && !isNaN(maxV) && maxV > 0;
+        }
+
+        // Функция распределения
+        function maxwellPdf(v, M, T) {
+            if (T <= 0 || v < 0) return 0;
+            const RT = R * T;
+            const base = M / (2 * Math.PI * RT);
+            const A = Math.pow(base, 1.5);
+            return 4 * Math.PI * A * v * v * Math.exp(-M * v * v / (2 * RT));
+        }
+
+        // Получение максимальной скорости среди всех отображаемых графиков
+        function getMaxSpeed() {
+            let maxSpeed = 2000; // значение по умолчанию
+            
+            // Проверяем текущий график
+            if (showingTemporary && isAllFieldsFilled()) {
+                const currentMax = parseFloat(maxSpeedInput.value);
+                if (!isNaN(currentMax) && currentMax > 0) {
+                    maxSpeed = Math.max(maxSpeed, currentMax);
+                }
+            }
+            
+            // Проверяем сохраненные графики
+            savedGraphs.forEach(graph => {
+                if (graph.maxV && graph.maxV > 0) {
+                    maxSpeed = Math.max(maxSpeed, graph.maxV);
+                }
+            });
+            
+            return maxSpeed;
+        }
+
+        // Создание имени для графика
+        function generateGraphName() {
+            let substance = '';
+            if (substanceSelect.value === 'custom') {
+                const val = customMassInput.value;
+                substance = `польз. (${val} г/моль)`;
+            } else {
+                substance = substanceSelect.options[substanceSelect.selectedIndex].text.split(' ')[0];
+            }
+            const temp = tempInput.value;
+            const maxV = maxSpeedInput.value;
+            return `${substance} (T=${temp}K, до ${maxV} м/с)`;
+        }
+
+        // Обновление информации (только названия)
+        function updateGraphsInfo() {
+            if (!chartCard.style.display || chartCard.style.display === 'none') return;
+
+            let html = '<div class="stats-row">';
+            
+            // Если показываем временный график
+            if (showingTemporary && isAllFieldsFilled()) {
+                const name = generateGraphName();
+                html += `
+                    <div class="stat-item">
+                        <span class="stat-color" style="background: #2c3e4f;"></span>
+                        <span>${name}</span>
+                    </div>
+                `;
+            }
+
+            // Сохраненные графики
+            savedGraphs.forEach((graph, index) => {
+                html += `
+                    <div class="stat-item">
+                        <span class="stat-color" style="background: ${graph.color};"></span>
+                        <span>${graph.name}</span>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+            statsContainer.innerHTML = html;
+        }
+
+        // Инициализация графика
+        let chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: []
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                interaction: {
+                    mode: 'nearest',
+                    intersect: false,
+                    axis: 'x'
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        labels: {
+                            color: '#4a5168',
+                            usePointStyle: true,
+                            boxWidth: 10,
+                            font: { size: 13, weight: '500' }
+                        }
+                    },
+                    tooltip: {
+                        enabled: true,
+                        mode: 'nearest',
+                        intersect: false,
+                        backgroundColor: '#1e2f40',
+                        titleColor: '#ffffff',
+                        bodyColor: '#e0e6f0',
+                        borderColor: '#4a5b70',
+                        borderWidth: 1,
+                        padding: 12,
+                        callbacks: {
+                            title: function() { return ''; },
+                            label: function(context) {
+                                const v = context.parsed.x;
+                                const f = context.parsed.y;
+                                return [
+                                    `скорость: ${Math.round(v)} м/с`,
+                                    `f(v): ${f.toExponential(4)}`
+                                ];
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        title: { display: true, text: 'скорость (м/с)', color: '#5a6275', font: { size: 13, weight: '500' } },
+                        ticks: { color: '#5a6275', font: { size: 12 } },
+                        grid: { color: '#e0e6f0' }
+                    },
+                    y: {
+                        title: { display: true, text: 'f(v)', color: '#5a6275', font: { size: 13, weight: '500' } },
+                        ticks: { color: '#5a6275', font: { size: 12 } },
+                        beginAtZero: true,
+                        grid: { color: '#e0e6f0' }
+                    }
+                }
+            }
+        });
+
+        // Обновление графика
+        function updateChart() {
+            if (!showingTemporary && savedGraphs.length === 0) {
+                chart.data.datasets = [];
+                chart.update();
+                chartCard.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            const datasets = [];
+            const maxSpeed = getMaxSpeed();
+            
+            // Устанавливаем максимум оси X
+            chart.options.scales.x.max = maxSpeed;
+            
+            // Генерируем общие метки для оси X на основе максимальной скорости
+            const points = 400;
+            const step = maxSpeed / (points - 1);
+            const labels = [];
+            for (let i = 0; i < points; i++) {
+                labels.push((i * step).toFixed(0));
+            }
+            chart.data.labels = labels;
+
+            // Добавляем текущий график, если нужно показать временный
+            if (showingTemporary && isAllFieldsFilled()) {
+                const M = getCurrentMolarMass();
+                const T = parseFloat(tempInput.value);
+                
+                if (M !== null && !isNaN(T) && T > 0) {
+                    // Генерируем значения для текущего графика с учетом общей максимальной скорости
+                    const values = [];
+                    for (let i = 0; i < points; i++) {
+                        const v = i * step;
+                        values.push(maxwellPdf(v, M, T));
+                    }
+                    
+                    datasets.push({
+                        label: generateGraphName(),
+                        data: values,
+                        borderColor: '#2c3e4f',
+                        backgroundColor: 'transparent',
+                        borderWidth: 2.5,
+                        pointRadius: 0,
+                        tension: 0.1,
+                        fill: false
+                    });
+                }
+            }
+
+            // Добавляем сохраненные графики
+            savedGraphs.forEach((graph) => {
+                const values = [];
+                for (let i = 0; i < points; i++) {
+                    const v = i * step;
+                    values.push(maxwellPdf(v, graph.M, graph.T));
+                }
+                
+                datasets.push({
+                    label: graph.name,
+                    data: values,
+                    borderColor: graph.color,
+                    backgroundColor: 'transparent',
+                    borderWidth: 2.5,
+                    pointRadius: 0,
+                    tension: 0.1,
+                    fill: false
+                });
+            });
+
+            chart.data.datasets = datasets;
+            chart.update();
+            chartCard.style.display = 'block';
+            emptyState.style.display = 'none';
+            updateGraphsInfo();
+        }
+
+        // Обновление списка сохраненных графиков
+        function updateSavedGraphsList() {
+            if (savedGraphs.length === 0) {
+                savedGraphsPanel.style.display = 'none';
+                return;
+            }
+
+            savedGraphsPanel.style.display = 'block';
+            graphsList.innerHTML = '';
+
+            savedGraphs.forEach((graph, index) => {
+                const tag = document.createElement('div');
+                tag.className = 'graph-tag';
+                tag.innerHTML = `
+                    <span style="color: ${graph.color};">●</span>
+                    <span>${graph.name}</span>
+                    <button class="remove-graph" data-index="${index}">✕</button>
+                `;
+                graphsList.appendChild(tag);
+            });
+
+            // Добавляем обработчики удаления
+            document.querySelectorAll('.remove-graph').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.dataset.index);
+                    savedGraphs.splice(index, 1);
+                    updateSavedGraphsList();
+                    updateChart();
+                });
+            });
+        }
+
+        // Построение текущего графика
+        function buildCurrentGraph() {
+            if (!isAllFieldsFilled()) {
+                warningMessage.style.display = 'block';
+                warningMessage.textContent = 'заполните все поля (вещество, температура, макс. скорость)';
+                setTimeout(() => { warningMessage.style.display = 'none'; }, 3000);
+                return;
+            }
+
+            showingTemporary = true;
+            updateChart();
+        }
+
+        // Сохранение графика
+        function saveCurrentGraph() {
+            if (!isAllFieldsFilled()) {
+                warningMessage.style.display = 'block';
+                warningMessage.textContent = 'заполните все поля перед сохранением';
+                setTimeout(() => { warningMessage.style.display = 'none'; }, 3000);
+                return;
+            }
+
+            const M = getCurrentMolarMass();
+            const T = parseFloat(tempInput.value);
+            const maxV = parseFloat(maxSpeedInput.value);
+
+            if (M === null || isNaN(T) || T <= 0 || isNaN(maxV) || maxV <= 0) return;
+
+            const name = generateGraphName();
+            const color = colors[savedGraphs.length % colors.length];
+
+            savedGraphs.push({
+                name: name,
+                M: M,
+                T: T,
+                maxV: maxV,
+                color: color
+            });
+
+            showingTemporary = false; // после сохранения показываем только сохраненные
+            updateSavedGraphsList();
+            updateChart();
+        }
+
+        // Очистка всех графиков
+        function clearAllGraphs() {
+            savedGraphs = [];
+            showingTemporary = false;
+            updateSavedGraphsList();
+            updateChart();
+        }
+
+        // Обработчики
+        buildBtn.addEventListener('click', buildCurrentGraph);
+        saveBtn.addEventListener('click', saveCurrentGraph);
+        clearBtn.addEventListener('click', clearAllGraphs);
+
+        // Макс. скорость меняет масштаб при построении
+        maxSpeedInput.addEventListener('change', function() {
+            if (showingTemporary) {
+                updateChart();
+            }
+        });
+
+        // При изменении пользовательской массы
+        customMassInput.addEventListener('input', function() {
+            if (showingTemporary && substanceSelect.value === 'custom') {
+                updateChart();
+            }
+        });
+
+        // Первый запуск
+        emptyState.style.display = 'block';
+        chartCard.style.display = 'none';
+        savedGraphsPanel.style.display = 'none';
+        warningMessage.style.display = 'none';
+        showingTemporary = false;
+    })();
+</script>
+</body>
+</html>
